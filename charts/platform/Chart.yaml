@@ -2,7 +2,7 @@ apiVersion: v2
 name: platform
 description: The Pi agent platform — town, pestilence and scarab in one release.
 type: application
-version: 1.0.3
+version: 1.0.4
 appVersion: "1.1.0"
 home: https://github.com/gobackto-work/helm-charts
 sources:
