@@ -1,0 +1,21 @@
+{
+  "apiVersion": "apps/v1",
+  "kind": "Deployment",
+  "metadata": {"name": "town", "namespace": "town"},
+  "spec": {
+    "template": {
+      "spec": {
+        "containers": [
+          {
+            "name": "town",
+            "env": [
+              {"name": "TOWN_AUTH_MODE", "value": "accounts"},
+              {"name": "TOWN_WORKSPACE_TENANT_ID", "value": "00000000-0000-0000-0000-000000000001"},
+              {"name": "PESTILENCE_URL", "value": "https://accounts-api.example.com:8443"}
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

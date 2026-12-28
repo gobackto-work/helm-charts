@@ -88,24 +88,6 @@ for component in town pestilence scarab; do
 	fi
 done
 
-step "dependency declarations"
-# Helm reports a mismatch in `dependency list` but does NOT fail lint or template, so
-# it is asserted here. A declared version that disagrees with the subchart's own is
-# otherwise invisible until something reads the metadata.
-wrong=""
-while read -r line; do
-	[ -n "$line" ] || continue
-	case "$line" in
-	*unpacked) ;;
-	*) wrong="${wrong:+$wrong; }${line}" ;;
-	esac
-done < <(helm dependency list "$CHART" 2>/dev/null | tail -n +2)
-if [ -n "$wrong" ]; then
-	bad "dependency declarations are not satisfied:$wrong"
-else
-	ok "every dependency declaration matches its subchart"
-fi
-
 step "chart"
 check "helm lint (platform)" helm lint "$CHART"
 check "helm lint (postgres)" helm lint charts/postgres
@@ -113,25 +95,12 @@ check "helm template (postgres)" helm template platform-postgres charts/postgres
 for component in town pestilence scarab; do
 	check "helm lint ($component, standalone)" helm lint "$CHART/charts/$component"
 done
-check "helm template (platform)" helm template platform "$CHART"
 
-step "pinned images"
-# The components version independently, so nothing enforces a shared number. What IS
-# enforced is that every image this chart deploys is pinned to a version. A floating
-# tag makes a rollback a coin toss and a redeploy unpredictable.
-rendered="$(helm template platform "$CHART" 2>/dev/null)"
-unpinned=""
-while read -r ref; do
-	[ -n "$ref" ] || continue
-	case "$ref" in
-	*:latest | *:) unpinned="$unpinned ${ref}" ;;
-	esac
-done < <(printf '%s\n' "$rendered" | grep -oE 'ghcr\.io/gobackto-work/[A-Za-z0-9._/-]+(:[A-Za-z0-9._-]*)?' | sort -u)
-if [ -n "$unpinned" ]; then
-	bad "images are not pinned to a version:$unpinned"
-else
-	ok "every image is pinned to a version"
-fi
+step "offline release checks"
+check "helm template (platform metadata and image pins)" bash scripts/check-platform-pins.sh "$CHART"
+check "platform pin regression tests" bash scripts/check-platform-pins.test.sh
+# The Ubuntu runner provides jq. This fixture does not enable accounts in the chart.
+check "accounts transport fixture and regression tests" bash scripts/check-accounts-transport.test.sh
 
 step "secrets"
 check "gitleaks (tree + git history)" gitleaks detect --source . --no-banner --redact

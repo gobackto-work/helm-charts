@@ -69,3 +69,4 @@ The tag must match the platform version. The release workflow also checks that e
 The chart renders the whole platform and packages as one artifact. It has not been installed on a cluster yet.
 
 See [the platform chart](charts/platform/README.md) for what it creates.
+See the [v1.0.5 release packet](docs/platform-v1.0.5.md) for the upgrade and accounts cutover.
