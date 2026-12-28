@@ -38,6 +38,9 @@ jobs:
           fi
           echo "releasing platform $chart"
 
+      - name: Verify platform image pins
+        run: bash scripts/check-platform-pins.sh charts/platform
+
       # The gate proves every image reference is PINNED to a version. This proves the
       # version RESOLVES, which is the one thing that needs the registry. A component
       # that has not been released yet is caught here rather than at install time.
